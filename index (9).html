@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Beshay - Elder Druid</title>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Roboto:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<style>
+/* CORES E ESTILOS */
+:root {
+  --color1: #5cb44c;
+  --color2: #c39473;
+  --color3: #441c04;
+  --color4: #8c644c;
+  --color5: #6b472d;
+  --color6: #000000;
+  --color7: #26503c;
+  --color8: #849112;
+}
+body {
+  font-family: 'Roboto', sans-serif;
+  background-color: var(--color6);
+  color: #e0e0e0;
+  margin: 0;
+  padding: 20px;
+}
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: linear-gradient(to right, var(--color3), var(--color7));
+  border-radius: 10px;
+  border: 2px solid var(--color8);
+  box-shadow: 0 0 15px var(--color5);
+}
+h1 {
+  font-family: 'MedievalSharp', cursive;
+  color: var(--color1);
+  font-size: 2.8em;
+  text-shadow: 2px 2px 4px var(--color6);
+  margin: 10px 0;
+  cursor: text;
+  padding: 5px 10px;
+  border-radius: 5px;
+  transition: all 0.3s;
+  max-width: 80%;
+  margin: 0 auto;
+}
+h1:focus {
+  outline: none;
+  background-color: rgba(92, 180, 76, 0.2);
+  box-shadow: 0 0 0 2px var(--color1);
+}
+.druid-icon {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 15px;
+  background-image: url('Images/druid-icon.jpg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 8px var(--color1)) brightness(1.1);
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+.druid-icon:hover {
+  transform: scale(1.05);
+}
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.quadrant {
+  border: 2px solid var(--color8);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 0 10px rgba(107,71,45,0.5);
+}
+.quadrant:nth-child(8n+1) { background: linear-gradient(135deg, rgba(38,80,60,0.7), rgba(68,28,4,0.8)); }
+.quadrant:nth-child(8n+2) { background: linear-gradient(135deg, rgba(107,71,45,0.7), rgba(38,80,60,0.8)); }
+.quadrant:nth-child(8n+3) { background: linear-gradient(135deg, rgba(68,28,4,0.7), rgba(38,80,60,0.8)); }
+.quadrant:nth-child(8n+4) { background: linear-gradient(135deg, rgba(92,180,76,0.6), rgba(107,71,45,0.8)); }
+.quadrant:nth-child(8n+5) { background: linear-gradient(135deg, rgba(140,100,76,0.7), rgba(132,145,18,0.7)); }
+.quadrant:nth-child(8n+6) { background: linear-gradient(135deg, rgba(38,80,60,0.7), rgba(92,180,76,0.6)); }
+.quadrant:nth-child(8n+7) { background: linear-gradient(135deg, rgba(132,145,18,0.7), rgba(68,28,4,0.8)); }
+.quadrant:nth-child(8n+8) { background: linear-gradient(135deg, rgba(107,71,45,0.7), rgba(38,80,60,0.8)); }
+.quadrant-title {
+  font-family: 'MedievalSharp', cursive;
+  color: var(--color1);
+  border-bottom: 2px solid var(--color1);
+  padding-bottom: 12px;
+  margin:0 0 20px;
+  font-size: 1.8em;
+  text-shadow:1px 1px 2px var(--color6);
+  text-align:center;
+}
+.quadrant-title span {
+  display: flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+}
+.objectives-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width:95%;
+  margin:0 auto;
+}
+.objective {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap:8px;
+  padding:10px 12px;
+  max-width:380px;
+  background-color: rgba(16,16,15,0.5);
+  border-left:4px solid var(--color1);
+  border-radius:8px;
+}
+.objective:hover { background-color: rgba(68,28,4,0.7); transform:scale(1.02);}
+.objective.checked { background-color: rgba(38,80,60,0.7);}
+.objective-text {
+  flex-grow:1;
+  font-size:1.2em;
+  color:#f0f0f0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-align: left;
+  margin-right: auto;
+}
+.objective-text:focus { outline:none; background: rgba(255,255,255,0.1); white-space:normal;}
+.objective-text img {
+  width: 50px;
+  height: 50px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.checkbox {
+  width:20px; height:20px;
+  background: var(--color6);
+  border:2px solid var(--color1);
+  border-radius:4px;
+  cursor:pointer;
+  flex-shrink:0;
+  position:relative;
+}
+.checkbox.checked {
+  background:var(--color1);
+  border-color:var(--color8);
+}
+.checkbox.checked::after {
+  content:"✓";
+  position:absolute;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  color:var(--color6);
+  font-size:14px;
+}
+.remove-btn {
+  background:none;
+  border:none;
+  color:var(--color2);
+  font-size:16px;
+  cursor:pointer;
+}
+.remove-btn:hover { color:var(--color1); transform:scale(1.2);}
+.add-objective {
+  grid-column: 1 / -1;
+  background: rgba(92,180,76,0.2);
+  border: 1px dashed var(--color1);
+  color: var(--color1);
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9em;
+  width: 200px;
+  margin: 0 auto;
+}
+.add-objective:hover { background: rgba(92,180,76,0.4);}
+.backup-buttons {
+  margin-top: 40px;
+  text-align: center;
+}
+.backup-buttons button {
+  background: rgba(92,180,76,0.2);
+  border: 1px solid var(--color1);
+  color: var(--color1);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95em;
+  margin: 0 8px;
+}
+.backup-buttons button:hover {
+  background: rgba(92,180,76,0.4);
+}
+.start-date {
+  margin-top: 10px;
+  font-family: 'MedievalSharp', cursive;
+  font-size: 1.1em;
+  color: var(--color2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.start-date label {
+  margin-right: 4px;
+}
+
+.start-date input[type="date"] {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--color1);
+  color: var(--color2);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.9em;
+  font-weight: bold;
+  width: 120px;
+}
+.locked-symbol {
+  margin-right: 6px;
+  user-select: none;
+  cursor: default;
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="druid-icon" id="profile-image" onclick="changeImage()">
+    <input type="file" id="image-upload" accept="image/*" style="display: none;">
+  </div>
+  <h1 id="editable-title" contenteditable="true">Beshay - Elder Druid</h1>
+  <div class="start-date">
+    <label for="start-date-input">📅 Projeto Iniciado em: </label>
+    <input type="date" id="start-date-input" onchange="saveStartDate()" />
+  </div>
+</div>
+<div class="container">
+  <div class="quadrant">
+    <h2 class="quadrant-title"><span><i data-lucide="map"></i> Quests <i data-lucide="scroll"></i></span></h2>
+    <div class="objectives-container"><button class="add-objective" onclick="addNewObjective(this)"><i data-lucide="plus"></i> Adicionar Objetivo</button></div>
+  </div>
+  <div class="quadrant">
+    <h2 class="quadrant-title"><span><i data-lucide="shield"></i> Equipamentos <i data-lucide="sword"></i></span></h2>
+    <div class="objectives-container"><button class="add-objective" onclick="addNewObjective(this)"><i data-lucide="plus"></i> Adicionar Objetivo</button></div>
+  </div>
+  <div class="quadrant">
+    <h2 class="quadrant-title"><span><i data-lucide="shirt"></i> Outfits e Addons <i data-lucide="palette"></i></span></h2>
+    <div class="objectives-container"><button class="add-objective" onclick="addNewObjective(this)"><i data-lucide="plus"></i> Adicionar Objetivo</button></div>
+  </div>
+  <div class="quadrant">
+    <h2 class="quadrant-title"><span><i data-lucide="panda"></i> Montarias <i data-lucide="compass"></i></span></h2>
+    <div class="objectives-container"><button class="add-objective" onclick="addNewObjective(this)"><i data-lucide="plus"></i> Adicionar Objetivo</button></div>
+  </div>
+  <div class="quadrant">
+    <h2 class="quadrant-title"><span><i data-lucide="star"></i> Charm Points <i data-lucide="award"></i></span></h2>
+    <div class="objectives-container"><button class="add-objective" onclick="addNewObjective(this)"><i data-lucide="plus"></i> Adicionar Objetivo</button></div>
+  </div>
+  <div class="quadrant">
+    <h2 class="quadrant-title"><span><i data-lucide="zap"></i> Magic Level <i data-lucide="trending-up"></i></span></h2>
+    <div class="objectives-container"><button class="add-objective" onclick="addNewObjective(this)"><i data-lucide="plus"></i> Adicionar Objetivo</button></div>
+  </div>
+  <div class="quadrant">
+    <h2 class="quadrant-title"><span><i data-lucide="flame"></i> Imbuements <i data-lucide="zap"></i></span></h2>
+    <div class="objectives-container"><button class="add-objective" onclick="addNewObjective(this)"><i data-lucide="plus"></i> Adicionar Objetivo</button></div>
+  </div>
+  <div class="quadrant">
+    <h2 class="quadrant-title"><span><i data-lucide="wand-2"></i> Cosméticos <i data-lucide="sparkles"></i></span></h2>
+    <div class="objectives-container"><button class="add-objective" onclick="addNewObjective(this)"><i data-lucide="plus"></i> Adicionar Objetivo</button></div>
+  </div>
+</div>
+<div class="backup-buttons">
+  <button onclick="exportObjectives()">💾 Save</button>
+  <button onclick="importObjectives()">📂 Load</button>
+</div>
+<script>
+  // Função para trocar a imagem
+  function changeImage() {
+    const imageUpload = document.getElementById('image-upload');
+    imageUpload.click();
+    
+    imageUpload.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          const druidIcon = document.getElementById('profile-image');
+          druidIcon.style.backgroundImage = `url('${event.target.result}')`;
+          localStorage.setItem('profileImage', event.target.result);
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  // Função para carregar a imagem salva
+  function loadProfileImage() {
+    const savedImage = localStorage.getItem('profileImage');
+    if (savedImage) {
+      document.getElementById('profile-image').style.backgroundImage = `url('${savedImage}')`;
+    }
+  }
+
+  // Função para salvar o título editado
+  function saveTitle() {
+    const titleElement = document.getElementById('editable-title');
+    titleElement.addEventListener('blur', function() {
+      localStorage.setItem('profileTitle', this.textContent);
+    });
+  }
+
+  // Função para carregar o título salvo
+  function loadTitle() {
+    const savedTitle = localStorage.getItem('profileTitle');
+    if (savedTitle) {
+      document.getElementById('editable-title').textContent = savedTitle;
+    }
+  }
+
+  function getQuadrantKey(title) {
+    return `objectives_${title.replace(/\s+/g, '_')}`;
+  }
+  
+  function createObjectiveElement(text, checked, image = null, locked = false) {
+    const div = document.createElement('div');
+    div.className = 'objective';
+    if (checked) div.classList.add('checked');
+    
+    let imgTag = image ? `<img src="${image}">` : '';
+    div.innerHTML = `
+    ${locked ? '<span class="locked-symbol">🟢</span>' : ''}
+    <div class="objective-text">${imgTag}${text}</div>
+    <div class="checkbox${checked ? ' checked' : ''}" onclick="toggleCheckbox(this)"></div>
+    <button class="remove-btn" onclick="removeObjective(this)">🗑️</button>
+  `;
+    
+    let textEl = div.querySelector('.objective-text');
+    
+    textEl.addEventListener('click', () => {
+      textEl.setAttribute('contenteditable', 'true');
+      textEl.focus();
+    });
+    
+    textEl.addEventListener('blur', () => {
+      textEl.removeAttribute('contenteditable');
+      if (!textEl.textContent.trim() && !locked) {
+        div.remove();
+      }
+      saveObjectives(div.closest('.quadrant'));
+    });
+    
+    return div;
+  }
+  
+  function saveObjectives(quadrant) {
+    const title = quadrant.querySelector('.quadrant-title').textContent.trim();
+    const objs = [];
+    quadrant.querySelectorAll('.objective').forEach(obj => {
+      let textEl = obj.querySelector('.objective-text');
+      let img = textEl.querySelector('img')?.src || null;
+      let text = textEl.textContent.trim();
+      let locked = obj.querySelector('.locked-symbol') !== null;
+      objs.push({
+        text: text,
+        checked: obj.classList.contains('checked'),
+        image: img,
+        locked: locked
+      });
+    });
+    localStorage.setItem(getQuadrantKey(title), JSON.stringify(objs));
+  }
+  
+  function loadSavedObjectives() {
+    document.querySelectorAll('.quadrant').forEach(quadrant => {
+      const title = quadrant.querySelector('.quadrant-title').textContent.trim();
+      const container = quadrant.querySelector('.objectives-container');
+      const saved = JSON.parse(localStorage.getItem(getQuadrantKey(title)) || '[]');
+      container.querySelectorAll('.objective').forEach(e => e.remove());
+      saved.forEach(obj => {
+        const el = createObjectiveElement(obj.text, !!obj.checked, obj.image || null, !!obj.locked);
+        container.insertBefore(el, container.querySelector('.add-objective'));
+      });
+    });
+  }
+  
+  function addNewObjective(btn) {
+    const quadrant = btn.closest('.quadrant');
+    const title = quadrant.querySelector('.quadrant-title').textContent.trim();
+    if (["Equipamentos", "Outfits e Addons", "Montarias", "Cosméticos"].includes(title)) {
+      let input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = () => {
+        let file = input.files[0];
+        let reader = new FileReader();
+        reader.onload = () => {
+          const el = createObjectiveElement('Novo Objetivo', false, reader.result, false);
+          btn.parentNode.insertBefore(el, btn);
+          setTimeout(() => {
+            const textEl = el.querySelector('.objective-text');
+            textEl.setAttribute('contenteditable', 'true');
+            textEl.focus();
+            document.execCommand('selectAll', false, null);
+          }, 0);
+        };
+        reader.readAsDataURL(file);
+      };
+      input.click();
+    } else {
+      const el = createObjectiveElement('Novo Objetivo', false, null, true);
+      btn.parentNode.insertBefore(el, btn);
+      setTimeout(() => {
+        const textEl = el.querySelector('.objective-text');
+        textEl.setAttribute('contenteditable', 'true');
+        textEl.focus();
+        document.execCommand('selectAll', false, null);
+      }, 0);
+    }
+  }
+  
+  function toggleCheckbox(el) {
+    el.classList.toggle('checked');
+    el.closest('.objective').classList.toggle('checked', el.classList.contains('checked'));
+    saveObjectives(el.closest('.quadrant'));
+  }
+  
+  function removeObjective(btn) {
+    const quadrant = btn.closest('.quadrant');
+    btn.closest('.objective').remove();
+    saveObjectives(quadrant);
+  }
+  
+  function exportObjectives() {
+    let data = {};
+    document.querySelectorAll('.quadrant').forEach(q => {
+      const title = q.querySelector('.quadrant-title').textContent.trim();
+      data[getQuadrantKey(title)] = JSON.parse(localStorage.getItem(getQuadrantKey(title)) || '[]');
+    });
+    let blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = "objectives_backup.json";
+    a.click();
+  }
+  
+  function importObjectives() {
+    let input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = () => {
+      let file = input.files[0];
+      let reader = new FileReader();
+      reader.onload = () => {
+        let data = JSON.parse(reader.result);
+        for (let key in data) {
+          localStorage.setItem(key, JSON.stringify(data[key]));
+        }
+        loadSavedObjectives();
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  }
+  
+  function saveStartDate() {
+    const date = document.getElementById('start-date-input').value;
+    localStorage.setItem('startDate', date);
+  }
+  
+  function loadStartDate() {
+    const savedDate = localStorage.getItem('startDate');
+    if (savedDate) {
+      document.getElementById('start-date-input').value = savedDate;
+    }
+  }
+  
+  window.addEventListener('DOMContentLoaded', () => {
+    loadSavedObjectives();
+    loadStartDate();
+    loadProfileImage();
+    loadTitle();
+    saveTitle();
+    lucide.createIcons();
+    
+    document.querySelectorAll('.objectives-container').forEach(container => {
+      Sortable.create(container, {
+        animation: 150,
+        draggable: '.objective',
+        onEnd: function() {
+          saveObjectives(container.closest('.quadrant'));
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
